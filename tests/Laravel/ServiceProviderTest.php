@@ -29,6 +29,27 @@ use stdClass;
 
 class ServiceProviderTest extends TestCase
 {
+
+    public function testMemoryLeak(): void
+    {
+        // Let's create a fully booted application instance 1,000 times.
+        for ($i = 1; $i <= 1000; ++$i) {
+            $dispatcher = new Dispatcher();
+            $service = new ServiceProvider($dispatcher);
+            $service->boot();
+
+            // Each 50 times, report the MB used by the PHP process by dumping it.
+            if ($i % 50 === 0) {
+                echo('Using ' . ((int)(memory_get_usage(true) / (1024 * 1024))) . 'MB as ' . $i . ' iterations.' .PHP_EOL);
+            }
+
+            $translator = Carbon::getTranslator();
+            $translator->resetMessages();
+        }
+
+        $this->assertTrue(true);
+    }
+
     public static function dataForDispatchers(): Generator
     {
         if (!class_exists(Dispatcher::class)) {
